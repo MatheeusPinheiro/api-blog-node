@@ -1,0 +1,37 @@
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostStatus {
+  PUBLISHED
+  DRAFT
+}
+
+model Post {
+  id        Int        @id @default(autoincrement())
+  slug      String     @unique
+  authorId  Int
+  status    PostStatus @default(DRAFT)
+  title     String
+  body      String
+  createdAt DateTime   @default(now())
+  updateAt  DateTime?
+  cover     String
+  tags      String     @default("")
+  author    User?      @relation(fields: [authorId], references: [id])
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  status   Boolean @default(true)
+  name     String
+  email    String  @unique
+  password String
+  posts    Post[]
+}
